@@ -1,12 +1,23 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import OrbitChooser from '../components/OrbitChooser.astro';
+
+const items = [
+  {
+    title: '艺黎奶茶铺',
+    eyebrow: 'Android · Java · Room',
+    description: '一款本地运行的奶茶点单应用，包含饮品浏览、购物车、订单管理和管理员后台。',
+    href: 'https://github.com/zjq-yl/yili-tea-ordering-system',
+  },
+  {
+    title: 'Knowledge Agent',
+    eyebrow: 'FastAPI · Ollama · FAISS',
+    description: '本地企业知识库 AI Agent，支持文档上传、RAG 问答、流式回答与引用来源查看。',
+    href: 'https://github.com/zjq-yl/knowledge-agent',
+  },
+];
 ---
 
 <BaseLayout title="项目" description="艺黎的项目页面。">
-  <div class="section-page">
-    <p class="section-kicker">01 / PROJECTS</p>
-    <h1>项目</h1>
-    <p>这里会放我做过和正在做的项目。目前还在整理。</p>
-    <a class="section-link" href="/">← 返回首页</a>
-  </div>
+  <OrbitChooser side="left" kind="PROJECTS" heading="项目" items={items} />
 </BaseLayout>

@@ -1,0 +1,208 @@
+---
+interface OrbitItem {
+  title: string;
+  eyebrow: string;
+  date?: string;
+  description: string;
+  href?: string;
+}
+
+interface Props {
+  side: 'left' | 'right';
+  kind: string;
+  heading: string;
+  items: OrbitItem[];
+  archive?: boolean;
+}
+
+const { side, kind, heading, items, archive = false } = Astro.props;
+const years = [...new Set(items.map((item) => item.date?.slice(0, 4)).filter((year): year is string => Boolean(year)))].sort((a, b) => b.localeCompare(a));
+const months = years.flatMap((year) =>
+  [...new Set(items.filter((item) => item.date?.startsWith(`${year}-`)).map((item) => item.date?.slice(5, 7) ?? ''))]
+    .sort((a, b) => b.localeCompare(a))
+    .map((month) => ({ year, month, count: items.filter((item) => item.date?.startsWith(`${year}-${month}`)).length }))
+);
+const latestYear = years[0] ?? '';
+const latestMonth = months.find((month) => month.year === latestYear)?.month ?? '';
+const defaultCount = archive ? items.filter((item) => item.date?.startsWith(`${latestYear}-${latestMonth}`)).length : items.length;
+const direction = side === 'left' ? 1 : -1;
+const baseAngle = side === 'left' ? 0 : 180;
+const ticks = Array.from({ length: 48 }, (_, index) => {
+  const angle = (index * Math.PI) / 24 + ((index % 3) - 1) * .005;
+  const inner = (index % 4 === 0 ? 297 : 307) + (index % 3) - 1;
+  return {
+    x1: 350 + inner * Math.cos(angle),
+    y1: 350 + inner * Math.sin(angle),
+    x2: 350 + 319 * Math.cos(angle),
+    y2: 350 + 319 * Math.sin(angle),
+  };
+});
+---
+
+<div class:list={['orbit-page', `orbit-page--${side}`]} data-orbit data-archive={archive ? 'true' : undefined}>
+  <a class="orbit-back" href="/">← 返回首页</a>
+
+  <div class="orbit-wheel" role="group" aria-label={`${kind}旋转目录`} tabindex="0">
+    <svg class="orbit-disc" viewBox="0 0 700 700" fill="none" aria-hidden="true">
+      <defs>
+        <filter id="orbit-rough" x="-2%" y="-2%" width="104%" height="104%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.025" numOctaves="2" seed="8" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" />
+        </filter>
+      </defs>
+      <g filter="url(#orbit-rough)">
+      <path class="orbit-outer" d="M350 27 C525 23 673 161 674 348 C680 530 530 675 351 674 C171 680 24 526 27 350 C23 174 168 28 350 27Z" />
+      <path class="orbit-inner" d="M350 65 C508 61 633 190 635 350 C638 510 506 636 350 635 C192 638 65 508 64 350 C61 193 192 63 350 65Z" />
+      <path class="orbit-faint" d="M350 84 C497 81 614 199 615 350 C615 495 494 615 350 614 C203 615 83 499 84 350 C83 205 201 85 350 84Z" />
+      {ticks.map((tick) => <path d={`M${tick.x1.toFixed(1)} ${tick.y1.toFixed(1)} ${tick.x2.toFixed(1)} ${tick.y2.toFixed(1)}`} />)}
+      <path class="orbit-spoke" d="M350 86 348 320 M613 350 380 352 M350 614 352 380 M86 350 320 348 M164 164 328 328 M536 164 371 328 M536 536 372 373 M164 536 328 372" />
+      <circle class="orbit-hub-ring" cx="350" cy="350" r="31" />
+      <path class="orbit-hub-mark" d="M350 326 356 344 374 350 356 356 350 374 344 356 326 350 344 344Z" />
+      </g>
+    </svg>
+
+    {items.map((item, index) => {
+      const angle = ((baseAngle + direction * index * 35) * Math.PI) / 180;
+      const left = (350 + 272 * Math.cos(angle)) / 7;
+      const top = (350 + 272 * Math.sin(angle)) / 7;
+      return (
+        <button
+          class="orbit-item"
+          type="button"
+          data-orbit-item={index}
+          data-archive-date={item.date}
+          hidden={archive && !item.date?.startsWith(`${latestYear}-${latestMonth}`)}
+          aria-pressed={index === 0 ? 'true' : 'false'}
+          style={`left:${left.toFixed(2)}%;top:${top.toFixed(2)}%`}
+        >
+          <span class="orbit-item-number">{String(index + 1).padStart(2, '0')}</span>
+          <span class="orbit-item-title">{item.title}</span>
+        </button>
+      );
+    })}
+  </div>
+
+  <div class="orbit-content">
+    <p class="orbit-kicker">{kind} / <span data-orbit-count>{String(defaultCount).padStart(2, '0')}</span></p>
+    <h1>{heading}</h1>
+    {archive && years.length > 0 && (
+      <section class="archive-picker" aria-label="按年月查找文章">
+        <div class="archive-row">
+          <span class="archive-label">年份</span>
+          <div class="archive-options" aria-label="选择年份">
+            {years.map((year) => <button type="button" data-archive-year={year} aria-pressed={year === latestYear ? 'true' : 'false'}>{year}</button>)}
+          </div>
+        </div>
+        <div class="archive-row">
+          <span class="archive-label">月份</span>
+          <div class="archive-options" aria-label="选择月份">
+            {months.map(({ year, month, count }) => (
+              <button type="button" data-archive-month={`${year}-${month}`} hidden={year !== latestYear} aria-pressed={year === latestYear && month === latestMonth ? 'true' : 'false'}>
+                {Number(month)}月 <small>{count}</small>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+    <p class="orbit-hint">{archive ? '选择年月，再转动圆盘查看文章。' : '滚动圆盘，或用箭头选择。'}</p>
+    <div class="orbit-previews" aria-live="polite">
+      {items.map((item, index) => (
+        <article class="orbit-preview" data-orbit-preview={index} hidden={archive ? !item.date?.startsWith(`${latestYear}-${latestMonth}`) || index !== 0 : index !== 0}>
+          <span class="orbit-preview-index">{String(index + 1).padStart(2, '0')} / {String(items.length).padStart(2, '0')}</span>
+          <p class="orbit-preview-eyebrow">{item.eyebrow}</p>
+          <h2>{item.title}</h2>
+          <p>{item.description}</p>
+          {item.href && (
+            <a class="orbit-open" href={item.href} target={item.href.startsWith('https://') ? '_blank' : undefined} rel={item.href.startsWith('https://') ? 'noopener noreferrer' : undefined}>
+              {kind === 'PROJECTS' ? '查看项目' : '打开内容'} <span aria-hidden="true">↗</span>
+            </a>
+          )}
+        </article>
+      ))}
+    </div>
+    <div class="orbit-controls">
+      <button type="button" data-orbit-step="-1" aria-label="上一项">↑</button>
+      <span class="orbit-position">{defaultCount ? '01' : '00'} / {String(defaultCount).padStart(2, '0')}</span>
+      <button type="button" data-orbit-step="1" aria-label="下一项">↓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-orbit]').forEach((page) => {
+    const wheel = page.querySelector<HTMLElement>('.orbit-wheel');
+    const disc = page.querySelector<HTMLElement>('.orbit-disc');
+    const buttons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-orbit-item]'));
+    const previews = Array.from(page.querySelectorAll<HTMLElement>('[data-orbit-preview]'));
+    const position = page.querySelector<HTMLElement>('.orbit-position');
+    const count = page.querySelector<HTMLElement>('[data-orbit-count]');
+    const controls = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-orbit-step]'));
+    const yearButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-archive-year]'));
+    const monthButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-archive-month]'));
+    const leftSide = page.classList.contains('orbit-page--left');
+    const base = leftSide ? 0 : 180;
+    const direction = leftSide ? 1 : -1;
+    let activeIndexes = buttons.map((_, index) => index);
+    let selected = 0;
+
+    const select = (next: number) => {
+      selected = activeIndexes.length ? Math.max(0, Math.min(activeIndexes.length - 1, next)) : 0;
+      if (disc) disc.style.transform = `rotate(${-direction * selected * 35}deg)`;
+      buttons.forEach((button, index) => {
+        const place = activeIndexes.indexOf(index);
+        button.hidden = place < 0 || Math.abs(place - selected) > 2;
+        const angle = ((base + direction * (place - selected) * 35) * Math.PI) / 180;
+        button.style.left = `${(350 + 272 * Math.cos(angle)) / 7}%`;
+        button.style.top = `${(350 + 272 * Math.sin(angle)) / 7}%`;
+        button.setAttribute('aria-pressed', String(index === activeIndexes[selected]));
+        button.querySelector<HTMLElement>('.orbit-item-number')!.textContent = String(place + 1).padStart(2, '0');
+      });
+      previews.forEach((preview, index) => {
+        preview.hidden = index !== activeIndexes[selected];
+        const number = preview.querySelector<HTMLElement>('.orbit-preview-index');
+        if (number) number.textContent = `${String(activeIndexes.indexOf(index) + 1).padStart(2, '0')} / ${String(activeIndexes.length).padStart(2, '0')}`;
+      });
+      if (position) position.textContent = `${String(activeIndexes.length ? selected + 1 : 0).padStart(2, '0')} / ${String(activeIndexes.length).padStart(2, '0')}`;
+      if (count) count.textContent = String(activeIndexes.length).padStart(2, '0');
+      controls.forEach((control) => { control.disabled = selected + Number(control.dataset.orbitStep) < 0 || selected + Number(control.dataset.orbitStep) >= activeIndexes.length; });
+    };
+
+    const filterArchive = (year: string, month: string) => {
+      const period = `${year}-${month}`;
+      activeIndexes = buttons.flatMap((button, index) => button.dataset.archiveDate?.startsWith(period) ? [index] : []);
+      buttons.forEach((button, index) => { button.hidden = !activeIndexes.includes(index); });
+      yearButtons.forEach((button) => { button.setAttribute('aria-pressed', String(button.dataset.archiveYear === year)); });
+      monthButtons.forEach((button) => {
+        button.hidden = !button.dataset.archiveMonth?.startsWith(`${year}-`);
+        button.setAttribute('aria-pressed', String(button.dataset.archiveMonth === period));
+      });
+      select(0);
+    };
+
+    buttons.forEach((button, index) => button.addEventListener('click', () => select(activeIndexes.indexOf(index))));
+    controls.forEach((button) => button.addEventListener('click', () => select(selected + Number(button.dataset.orbitStep))));
+    yearButtons.forEach((button) => button.addEventListener('click', () => {
+      const year = button.dataset.archiveYear!;
+      const latestMonth = monthButtons.find((monthButton) => monthButton.dataset.archiveMonth?.startsWith(`${year}-`))?.dataset.archiveMonth?.slice(5) ?? '';
+      filterArchive(year, latestMonth);
+    }));
+    monthButtons.forEach((button) => button.addEventListener('click', () => {
+      const period = button.dataset.archiveMonth!;
+      filterArchive(period.slice(0, 4), period.slice(5));
+    }));
+    wheel?.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      select(selected + Math.sign(event.deltaY));
+    }, { passive: false });
+    wheel?.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowDown' || event.key === 'ArrowRight') { event.preventDefault(); select(selected + 1); }
+      if (event.key === 'ArrowUp' || event.key === 'ArrowLeft') { event.preventDefault(); select(selected - 1); }
+    });
+    if (yearButtons.length) {
+      const year = yearButtons[0].dataset.archiveYear!;
+      const month = monthButtons[0]?.dataset.archiveMonth?.slice(5) ?? '';
+      filterArchive(year, month);
+    } else select(0);
+  });
+</script>
