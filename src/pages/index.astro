@@ -7,7 +7,15 @@ const postCount = (await getCollection('blog')).length;
 
 <BaseLayout title="首页" description="艺黎的个人网站，收集项目与博客文章。">
   <script is:inline>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) document.body.classList.add('intro-running');
+    let returningFromSite = false;
+    try {
+      const previousPage = new URL(document.referrer);
+      returningFromSite = previousPage.origin === location.origin && previousPage.pathname !== '/';
+    } catch {}
+    const historyReturn = performance.getEntriesByType('navigation')[0]?.type === 'back_forward';
+    if (!returningFromSite && !historyReturn && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.body.classList.add('intro-running');
+    }
   </script>
   <div class="intro-overlay" id="intro-overlay" aria-label="首页入场动画">
     <div class="intro-curtain" aria-hidden="true"></div>
@@ -21,13 +29,35 @@ const postCount = (await getCollection('blog')).length;
   <div class="profile-home">
     <div class="profile-main">
       <img class="profile-avatar" src="https://avatars.githubusercontent.com/u/178322282?s=320&v=4" alt="艺黎的头像" width="120" height="120" />
-      <p class="profile-kicker">HELLO, I'M</p>
       <h1>艺黎</h1>
-      <p class="profile-intro">记录想法，分享项目，也慢慢写下一些日常。</p>
+      <p class="profile-intro">Ideas, projects &amp; everyday notes.</p>
 
       <nav class="profile-navigation" aria-label="网站内容">
-        <a href="/projects/"><span>项目</span><span aria-hidden="true">↗</span></a>
-        <a href="/blog/"><span>博客文章 <small>{postCount}</small></span><span aria-hidden="true">↗</span></a>
+        <a href="/projects/" aria-label="项目">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 31v-8c0-2 1-3 3-3l34-4c2 0 3 1 3 3l1 16M24 29v-7l37 5v10" />
+            <path d="M9 36c0-2 2-4 4-4h21l5 6h26c3 0 5 2 4 5l-5 27c0 2-2 3-4 3H17c-2 0-4-1-4-4L9 36Z" />
+            <path d="m31 49-7 6 7 6m18-12 7 6-7 6m-10-9-5 18" />
+          </svg>
+          <span>项目</span>
+        </a>
+        <a href="/resume/" aria-label="简历">
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 7h34l12 12v51c0 2-2 3-4 3H19c-2 0-3-1-3-3V10c0-2 1-3 2-3Z" />
+            <path d="M52 7v12h12M23 50h34M23 59h34M23 67h25" />
+            <circle cx="34" cy="32" r="11" />
+            <circle cx="34" cy="28" r="3.5" />
+            <path d="M27 39c1-5 4-7 7-7s6 2 7 7" />
+          </svg>
+          <span>简历</span>
+        </a>
+        <a href="/blog/" aria-label={`博客，${postCount} 篇文章`}>
+          <svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15 9h49c2 0 3 1 3 3v52c0 2-1 3-3 3H19c-3 0-5 2-5 5V13c0-3 1-4 4-4Z" />
+            <path d="M23 9v58M15 72h49M51 67v9l-5-4-5 4v-9" />
+          </svg>
+          <span>博客</span>
+        </a>
       </nav>
     </div>
     <footer class="profile-footer">
@@ -38,10 +68,10 @@ const postCount = (await getCollection('blog')).length;
             <a class="social-icon" href="https://github.com/zjq-yl" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><img src="/icons/github.svg" alt="" /></a>
             <span class="social-icon" role="img" aria-label="GitLab" title="GitLab"><img src="/icons/gitlab.svg" alt="" /></span>
             <a class="social-icon" href="https://gitee.com/zou-jiaqian" target="_blank" rel="noopener noreferrer" aria-label="Gitee" title="Gitee"><img src="/icons/gitee.svg" alt="" /></a>
-            <span class="social-icon" role="img" aria-label="X" title="X"><img src="/icons/x.svg" alt="" /></span>
+            <a class="social-icon" href="https://x.com/Yili0309_7" target="_blank" rel="noopener noreferrer" aria-label="X" title="X"><img src="/icons/x.svg" alt="" /></a>
             <span class="social-icon" role="img" aria-label="Instagram" title="Instagram"><img src="/icons/instagram.svg" alt="" /></span>
-            <span class="social-icon" role="img" aria-label="Gmail" title="Gmail"><img src="/icons/gmail.svg" alt="" /></span>
-            <span class="social-icon" role="img" aria-label="QQ邮箱" title="QQ邮箱"><img src="/icons/qqmail.svg" alt="" /></span>
+            <a class="social-icon" href="mailto:jiaqianzou7@gmail.com" aria-label="Gmail：jiaqianzou7@gmail.com" title="jiaqianzou7@gmail.com"><img src="/icons/gmail.svg" alt="" /></a>
+            <a class="social-icon" href="mailto:1751348104@qq.com" aria-label="QQ邮箱：1751348104@qq.com" title="1751348104@qq.com"><img src="/icons/qqmail.svg" alt="" /></a>
           </div>
         </div>
       </div>
@@ -61,4 +91,7 @@ const postCount = (await getCollection('blog')).length;
     skip?.addEventListener('click', finish);
     window.setTimeout(finish, 3500);
   } else finish();
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) finish();
+  });
 </script>

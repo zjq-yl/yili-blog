@@ -164,6 +164,20 @@ main { flex: 1; }
 }
 
 /* White paper and ink-line theme. */
+@font-face {
+  font-family: "LXGW Title";
+  src: url('/fonts/lxgw-title.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pinyon Script";
+  src: url('/fonts/pinyon-latin.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
 :root { color: #202020; background: #fff; }
 body { font-family: "KaiTi", "STKaiti", "Kaiti SC", "Noto Serif SC", serif; }
 body {
@@ -234,15 +248,17 @@ a:focus-visible { outline-color: #333; }
 .profile-avatar { display: block; width: 120px; height: 120px; margin: 0 auto 34px; border: 1px solid #333; border-radius: 50%; object-fit: cover; background: #fff; }
 .profile-kicker, .profile-label, .profile-footer { color: #666; font: .72rem ui-monospace, Consolas, monospace; letter-spacing: .15em; }
 .profile-kicker { margin: 0 0 10px; }
-.profile-main h1 { margin: 0; font-size: clamp(3.3rem, 7vw, 5.3rem); font-weight: 400; letter-spacing: .08em; text-indent: .08em; }
-.profile-intro { margin: 17px auto 0; color: #444; font-size: 1.2rem; line-height: 1.6; }
+.profile-main h1 { margin: 0; font-family: "LXGW Title", "KaiTi", serif; font-size: clamp(3.1rem, 6vw, 3.9rem); font-weight: 300; line-height: 1.25; letter-spacing: .1em; text-indent: .1em; -webkit-text-stroke: 1px currentColor; -webkit-text-fill-color: transparent; }
+.profile-intro { margin: 17px auto 0; color: #222; font-family: "Pinyon Script", "Brush Script MT", cursive; font-size: clamp(1.15rem, 3vw, 1.7rem); font-weight: 400; line-height: 1.4; letter-spacing: 0; white-space: nowrap; }
 .profile-label { margin: 0; white-space: nowrap; font-size: .72rem; }
 .profile-socials { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 30px; }
 .social-icon { width: 22px; height: 22px; display: grid; place-items: center; }
 .social-icon img { display: block; width: 20px; height: 20px; }
-.profile-navigation { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 65px; text-align: left; }
-.profile-navigation a { min-height: 70px; padding: 18px 20px; display: flex; align-items: center; justify-content: space-between; gap: 15px; border: 1px solid #444; background: #fff; font-size: 1rem; transition: transform .2s ease, background .2s ease; }
-.profile-navigation a:hover, .profile-navigation a:focus-visible { color: #222; background: #f7f7f7; transform: translateY(-3px); }
+.profile-navigation { display: flex; align-items: start; justify-content: center; gap: clamp(35px, 7vw, 78px); margin-top: 60px; }
+.profile-navigation a { width: 90px; display: flex; flex-direction: column; align-items: center; gap: 12px; color: #202020; font-size: 1.12rem; text-align: center; transition: transform .2s ease; }
+.profile-navigation a svg { width: 78px; height: 78px; overflow: visible; }
+.profile-navigation a:hover, .profile-navigation a:focus-visible { transform: translateY(-5px); }
+.profile-navigation a:focus-visible { outline: 1px solid currentColor; outline-offset: 6px; }
 .profile-navigation small { margin-left: 4px; color: #777; font: .7rem ui-monospace, Consolas, monospace; }
 .profile-footer { width: 100%; padding: 25px 20px 21px; border-bottom: 1px solid #c8c8c8; }
 .profile-footer-inner { margin: 0 auto; display: flex; flex-direction: column-reverse; align-items: center; gap: 18px; }
@@ -324,8 +340,9 @@ a:focus-visible { outline-color: #333; }
   .profile-socials { gap: 21px; }
   .social-icon { width: 20px; height: 20px; }
   .social-icon img { width: 18px; height: 18px; }
-  .profile-navigation { margin-top: 52px; gap: 10px; }
-  .profile-navigation a { min-height: 64px; padding: 15px; font-size: .9rem; }
+  .profile-navigation { margin-top: 52px; gap: clamp(16px, 5vw, 34px); }
+  .profile-navigation a { width: 78px; font-size: 1rem; }
+  .profile-navigation a svg { width: 64px; height: 64px; }
 }
 @media (max-width: 700px) {
   .profile-footer { padding: 24px 20px 20px; }
