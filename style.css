@@ -273,12 +273,30 @@ a:focus-visible { outline-color: #333; }
 .intro-curtain {
   position: absolute; inset: 0; z-index: 3;
   background: #fff url('/paper-background.svg') center top / clamp(420px, 48vw, 640px) auto repeat fixed;
-  animation: curtain-open 3.5s step-end both;
 }
-@keyframes curtain-open {
-  0%, 28% { opacity: 1; }
-  29%, 100% { opacity: 0; }
+.intro-opening .intro-curtain { display: none; }
+.intro-enter {
+  position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+  border: 0; background: transparent; color: #302a24; font: inherit; cursor: pointer;
 }
+.intro-message { display: flex; align-items: center; font-size: clamp(1.8rem, 5vw, 3.6rem); }
+.intro-message > span { display: inline-block; width: 0; overflow: hidden; white-space: nowrap; opacity: 0; animation: intro-char .01s step-end forwards; }
+.intro-message > span:nth-child(1) { animation-delay: .25s; }
+.intro-message > span:nth-child(2) { animation-delay: .45s; }
+.intro-message > span:nth-child(3) { animation-delay: .65s; }
+.intro-message > span:nth-child(4) { animation-delay: .85s; }
+.intro-message > span:nth-child(5) { animation-delay: 1.05s; }
+.intro-message > span:nth-child(6) { animation-delay: 1.25s; }
+.intro-message > span:nth-child(7) { animation-delay: 1.45s; }
+.intro-message > span:nth-child(8) { animation-delay: 1.65s; }
+.intro-message i { width: 2px; height: 1em; margin-left: .14em; background: currentColor; animation: intro-cursor .8s step-end infinite; }
+.intro-hint { opacity: 0; color: #6c6256; font-size: .8rem; letter-spacing: .2em; animation: intro-type .3s ease 2s forwards; }
+.intro-enter:focus-visible { outline: 2px solid #333; outline-offset: -12px; }
+.intro-opening .intro-enter { opacity: 0; pointer-events: none; }
+@keyframes intro-type { to { opacity: 1; } }
+@keyframes intro-char { to { width: 1.08em; opacity: 1; } }
+@keyframes intro-cursor { 50% { opacity: 0; } }
 .tear-panel {
   position: absolute; top: 0; bottom: 0; width: calc(50% + 18px);
   background: #fff url('/paper-background.svg') center top / clamp(420px, 48vw, 640px) auto repeat fixed;
@@ -292,19 +310,21 @@ a:focus-visible { outline-color: #333; }
 .tear-left {
   left: 0; transform-origin: left center;
   clip-path: polygon(0 0, 98% 0, 97% 6%, 99% 11%, 96% 17%, 98% 22%, 97% 28%, 100% 34%, 96% 41%, 98% 47%, 96% 54%, 99% 60%, 97% 67%, 99% 73%, 96% 80%, 98% 87%, 97% 94%, 99% 100%, 0 100%);
-  animation: tear-away-left 2.25s cubic-bezier(.28,.72,.2,1) .75s both;
 }
 .tear-right {
   right: 0; transform-origin: right center;
   clip-path: polygon(2% 0, 100% 0, 100% 100%, 1% 100%, 3% 94%, 1% 88%, 4% 81%, 1% 75%, 3% 69%, 1% 62%, 4% 55%, 2% 49%, 4% 42%, 0 35%, 3% 29%, 1% 23%, 4% 16%, 2% 10%, 3% 5%);
-  animation: tear-away-right 2.25s cubic-bezier(.28,.72,.2,1) .75s both;
 }
+.intro-opening .tear-left { animation: tear-away-left 2.25s cubic-bezier(.28,.72,.2,1) both; }
+.intro-opening .tear-right { animation: tear-away-right 2.25s cubic-bezier(.28,.72,.2,1) both; }
 .tear-score {
   position: absolute; top: 0; left: calc(50% - 14px); z-index: 4;
   width: 28px; height: 100%; pointer-events: none;
-  animation: tear-score-fade 1.55s ease both;
+  opacity: 0;
 }
-.tear-score path { fill: none; stroke: #858585; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1100; animation: tear-score-draw 1.15s ease both; }
+.tear-score path { fill: none; stroke: #858585; stroke-width: 1.3; stroke-linecap: round; stroke-dasharray: 1100; }
+.intro-opening .tear-score { animation: tear-score-fade 1.55s ease both; }
+.intro-opening .tear-score path { animation: tear-score-draw 1.15s ease both; }
 @keyframes tear-away-left {
   0%, 10% { transform: translateX(0) rotateY(0); }
   48% { transform: translateX(-42%) rotateY(-7deg); }
@@ -324,14 +344,16 @@ a:focus-visible { outline-color: #333; }
   100% { opacity: 0; }
 }
 .intro-skip {
-  position: absolute; top: 24px; right: 30px; z-index: 5; padding: 9px 0;
+  display: none; position: absolute; top: 24px; right: 30px; z-index: 5; padding: 9px 0;
   border: 0; border-bottom: 1px solid #777; background: none;
   color: #444; font: .72rem ui-monospace, Consolas, monospace;
   letter-spacing: .08em; cursor: pointer;
 }
 .intro-skip:focus-visible { outline: 2px solid #333; outline-offset: 5px; }
 @media (prefers-reduced-motion: reduce) {
-  .intro-running .intro-overlay { display: none; }
+  .intro-message > span { width: 1.08em; opacity: 1; animation: none; }
+  .intro-hint { opacity: 1; animation: none; }
+  .intro-message i { animation: none; }
   .tear-panel, .tear-score { animation: none; }
 }
 @media (max-width: 540px) {

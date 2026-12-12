@@ -19,6 +19,10 @@ const postCount = (await getCollection('blog')).length;
   </script>
   <div class="intro-overlay" id="intro-overlay" aria-label="首页入场动画">
     <div class="intro-curtain" aria-hidden="true"></div>
+    <button class="intro-enter" id="intro-enter" type="button" aria-label="欢迎来到我的网站，点击进入">
+      <span class="intro-message" aria-hidden="true"><span>欢</span><span>迎</span><span>来</span><span>到</span><span>我</span><span>的</span><span>网</span><span>站</span><i></i></span>
+      <span class="intro-hint">点击进入</span>
+    </button>
     <div class="tear-panel tear-left" aria-hidden="true"></div>
     <div class="tear-panel tear-right" aria-hidden="true"></div>
     <svg class="tear-score" viewBox="0 0 28 1000" preserveAspectRatio="none" aria-hidden="true">
@@ -81,15 +85,24 @@ const postCount = (await getCollection('blog')).length;
 
 <script>
   const overlay = document.querySelector<HTMLElement>('#intro-overlay');
-  const skip = document.querySelector<HTMLButtonElement>('#intro-skip');
+  const enter = document.querySelector<HTMLButtonElement>('#intro-enter');
   const finish = () => {
     document.body.classList.remove('intro-running');
+    document.body.classList.remove('intro-opening');
     overlay?.remove();
   };
 
   if (overlay && document.body.classList.contains('intro-running')) {
-    skip?.addEventListener('click', finish);
-    window.setTimeout(finish, 3500);
+    const open = () => {
+      if (document.body.classList.contains('intro-opening')) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        finish();
+        return;
+      }
+      document.body.classList.add('intro-opening');
+      window.setTimeout(finish, 2300);
+    };
+    enter?.addEventListener('click', open);
   } else finish();
   window.addEventListener('pageshow', (event) => {
     if (event.persisted) finish();
